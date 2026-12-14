@@ -130,6 +130,16 @@ canvas { display: block; width: 100%; height: 220px; }
 .evidence-card { padding: 11px; border: 1px solid var(--edge); border-radius: 8px; }
 .evidence-card p { margin: 6px 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
 .evidence-card a { font-size: 12px; }
+#call-receipt:not(:empty) { margin-top: 14px; padding-bottom: 16px; border-bottom: 1px solid var(--edge); }
+.call-verdict { padding: 16px; border: 1px solid var(--edge); border-radius: 10px; background: var(--surface); }
+.call-verdict strong { display: block; margin-top: 8px; font-size: clamp(1.25rem, 3vw, 1.65rem); line-height: 1.2; }
+.call-verdict p:last-child { margin-bottom: 0; }
+.call-windows { grid-template-columns: repeat(auto-fit, minmax(min(245px, 100%), 1fr)); }
+#call-audit .evidence-card { min-width: 0; overflow-wrap: anywhere; }
+#call-audit .evidence-card h4 { margin: 0 0 8px; font-size: 1rem; }
+#call-audit .evidence-card a { font-size: inherit; }
+#call-audit blockquote { margin: 10px 0 0; padding-left: 10px; border-left: 2px solid var(--edge); font-size: .9375rem; line-height: 1.5; }
+#call-audit mark { background: #233931; color: var(--green); }
 .detail { border-top: 1px solid var(--edge); margin-top: 15px; padding-top: 13px; }
 summary { cursor: pointer; font-size: 14px; font-weight: 650; }
 summary span { margin-left: 7px; font-size: 11px; color: var(--muted); font-weight: 400; }

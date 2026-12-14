@@ -1,8 +1,9 @@
 const byId = id => document.getElementById(id);
 const node = (tag, content) => { const item = document.createElement(tag); if (content !== undefined) item.textContent = content; return item; };
 const link = (text, url) => { const a = node('a', text); a.href = url; return a; };
-const utc = time => new Date(time).toISOString();
-const tx = signature => link('Solana transaction', 'https://explorer.solana.com/tx/' + encodeURIComponent(signature));
+const utc = time => new Date(time).toISOString().replace('T', ' ').replace(/(?:\.000)?Z$/, ' UTC');
+const tx = (signature, label = 'Solana transaction') => link(label, 'https://explorer.solana.com/tx/' + encodeURIComponent(signature));
+const dollars = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
 const formData = form => Object.fromEntries(new FormData(form));
 function download(name, value) {
   const url = URL.createObjectURL(new Blob([JSON.stringify(value, null, 2)], { type: 'application/json' }));
@@ -46,7 +47,7 @@ async function api(path, data) {
 function postEvidence(label, post, claim) {
   const card = node('article');
   card.className = 'evidence-card';
-  const heading = node('h3', label + ' ');
+  const heading = node('h4', label + ' ');
   heading.append(link('@' + post.author, post.url));
   const excerpt = node('blockquote');
   let offset = 0;
@@ -56,7 +57,11 @@ function postEvidence(label, post, claim) {
     offset = span.to;
   }
   excerpt.append(post.text.slice(offset));
-  card.append(heading, node('p', post.publishedAt + (post.archived ? ' · recorded X embed' : ' · X public embed')), excerpt);
+  const published = node('time', utc(post.publishedAt));
+  published.dateTime = post.publishedAt;
+  const provenance = node('p');
+  provenance.append(published, post.archived ? ' · Archived X embed' : ' · Public X embed');
+  card.append(heading, provenance, excerpt);
   if (claim.ambiguities.length) card.append(node('p', claim.ambiguities.join(' ')));
   return card;
 }
@@ -68,23 +73,36 @@ function renderCallSources(root, data) {
   root.replaceChildren(pair);
 }
 
+function tradeMultiple(row) {
+  return (Number(row.exit.sellProceedsUsd) / Number(row.exit.soldTokens) / Number(row.entry.priceUsd)).toFixed(2) + '×';
+}
+
 function showCallReceipt(receipt, published = false) {
   const audit = receipt.audit;
-  receiptRoot.replaceChildren(node('h3', 'Follower evidence'));
-  const sources = node('div');
-  renderCallSources(sources, audit);
+  const matches = audit.entries.filter(row => row.exit);
+  const first = matches[0];
+  const target = audit.target + '×';
+  const heading = node('h3', 'Follower evidence');
+  heading.tabIndex = -1;
+  const summary = node('section');
+  summary.className = 'call-verdict';
+  const outcome = first ? `${target} target met for ${matches.length} of ${audit.entries.length} follower delays`
+    : `No verified sale met the ${target} target in the checked windows`;
+  summary.append(heading, node('strong', outcome));
+  if (first) {
+    const observation = first.delay ? `At the ${first.delay}-minute delay` : 'At the zero-minute delay';
+    summary.append(node('p', `${observation}, the observed buy and sell imply ${tradeMultiple(first)}. ` +
+      `The sell grossed ${dollars.format(Number(first.exit.sellProceedsUsd))}.`));
+  }
+  summary.append(node('p', matches.some(row => row.sizeSale) ? 'A verified sale also met the $5,000 gross threshold.'
+    : 'The audit found no verified $5,000 sale at the target price.'));
+  receiptRoot.replaceChildren(summary);
   callSources.replaceChildren();
-  const cover = audit.exitCoverage;
-  receiptRoot.append(sources, node('p', audit.target + '× ' +
-    (audit.targetBasis === 'reported' ? 'token price interpretation of the recap' : 'independent price test') +
-    ' · Solana mint ' + audit.mint),
-    node('p', 'Exit cutoff ' + utc(audit.cutoff) + ' · ' + cover.count + ' indexed swaps across ' +
-      cover.pages + ' exit pages. ' + (cover.complete ? 'The index returned all pages for this range.' : 'Exit coverage is partial. ' + cover.issue)));
   if (receipt.parent) receiptRoot.append(link('Open the original receipt', receiptUrl(receipt.parent)));
   if (audit.challenge) receiptRoot.append(node('p', audit.challenge.detail + ' Delays: ' + audit.challenge.matchedDelays.join(', ') + ' min.'), tx(audit.challenge.signature));
 
   const grid = node('div');
-  grid.className = 'evidence-list';
+  grid.className = 'evidence-list call-windows';
   for (const row of audit.entries) {
     const item = node('article');
     item.className = 'evidence-card';
@@ -94,22 +112,36 @@ function showCallReceipt(receipt, published = false) {
     }
     if (row.entry) {
       const buy = node('p', 'First indexed buy at $' + Number(row.entry.priceUsd).toPrecision(6) + ' · ' + utc(row.entry.at) + ' ');
-      buy.append(tx(row.entry.signature));
+      buy.append(tx(row.entry.signature, 'View buy transaction'));
       item.append(buy);
     }
     if (row.exit) {
-      const proceeds = Number(row.exit.sellProceedsUsd);
-      const ratio = proceeds / Number(row.exit.soldTokens) / Number(row.entry.priceUsd);
-      const sell = node('p', ratio.toFixed(2) + '× across these trades · ' +
-        proceeds.toLocaleString('en-US', { style:'currency', currency:'USD' }) + ' gross sale · ' + utc(row.exit.at) + ' ');
-      sell.append(tx(row.exit.signature));
+      const sell = node('p', tradeMultiple(row) + ' across these trades · ' +
+        dollars.format(Number(row.exit.sellProceedsUsd)) + ' gross sale · ' + utc(row.exit.at) + ' ');
+      sell.append(tx(row.exit.signature, 'View sell transaction'));
       item.append(sell, node('p', row.sizeSale ? 'One observed sale met $5,000 gross.' : '$5,000 gross remains uncorroborated in this sample.'));
     }
     grid.append(item);
   }
-  const attribution = node('p', 'These trades are discrete observations. A personal fill remains unknown. ');
+  const sources = node('details');
+  sources.className = 'detail call-source-posts';
+  const quotes = node('div');
+  renderCallSources(quotes, audit);
+  sources.append(node('summary', 'Source posts on X'), quotes);
+
+  const coverage = node('details');
+  coverage.className = 'detail';
+  const cover = audit.exitCoverage;
+  const mint = node('p', 'Solana mint ');
+  mint.append(node('code', audit.mint));
+  coverage.append(node('summary', 'Audit scope and coverage'), node('p', target + ' ' +
+    (audit.targetBasis === 'reported' ? 'token price interpretation of the recap' : 'independent price test')), mint,
+    node('p', 'Exit cutoff ' + utc(audit.cutoff) + ' · ' + cover.count + ' indexed swaps across ' +
+      cover.pages + ' exit pages. ' + (cover.complete ? 'The index returned all pages for this range.' : 'Exit coverage is partial. ' + cover.issue)));
+
+  const attribution = node('p', 'These are observed trades. A follower’s own fill remains unknown. ');
   attribution.append(link('Market data by CoinGecko API', 'https://www.coingecko.com/en/api/'));
-  receiptRoot.append(grid, attribution);
+  receiptRoot.append(grid, attribution, sources, coverage);
   const controls = node('div');
   controls.className = 'choices';
   const save = node('button', 'Download evidence JSON');
@@ -130,7 +162,7 @@ function showCallReceipt(receipt, published = false) {
       }
     };
     controls.append(publish);
-    return;
+    return heading;
   }
   const challenge = node('form');
   const label = node('label', 'Overlooked sell transaction');
@@ -154,6 +186,7 @@ function showCallReceipt(receipt, published = false) {
     }
   };
   receiptRoot.append(challenge);
+  return heading;
 }
 
 byId('call-preview').onclick = async event => {
@@ -200,8 +233,9 @@ callForm.onsubmit = async event => {
   callStatus.textContent = 'Checking historical entry and exit trades across Solana pools.';
   try {
     const result = await api('/api/call-audit', fields);
-    showCallReceipt(result);
+    const heading = showCallReceipt(result);
     callStatus.textContent = 'Investigation complete. You can publish the evidence when ready.';
+    heading.focus();
   } catch (error) { callStatus.textContent = error.message; }
   finally { callTerms.disabled = false; }
 };
