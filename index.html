@@ -7,6 +7,7 @@
   <meta name="description" content="Watch Prove It check a crypto price claim on X against real Solana trades.">
   <title>Prove It Demo</title>
   <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./call-audit.js"></script>
 </head>
 <body>
   <header class="topbar">
@@ -20,8 +21,8 @@
       <h1>Fact-check crypto claims on X.</h1>
       <p>Give Prove It the original post and its follow-up. It checks real Solana trades and gives you the evidence to share.</p>
       <div class="hero-actions">
-        <a class="hero-cta" href="https://prove-it-solana.bigazure8.chatgpt.site/#call-audit">Run your own audit</a>
-        <a href="https://prove-it-solana.bigazure8.chatgpt.site/?callAudit=9ee10fd8-bced-4f34-9d64-66ba74e9550f#call-audit">Open the live evidence</a>
+        <a class="hero-cta" href="./#call-audit">Run your own audit</a>
+        <a href="./?callAudit=9ee10fd8-bced-4f34-9d64-66ba74e9550f#call-audit">Open published evidence</a>
       </div>
       <p class="demo-access">Anyone can run an audit without an account, wallet, or API key.</p>
     </header>
@@ -42,6 +43,31 @@
         <a href="https://explorer.solana.com/tx/38NQFMdjFz68hoeawvUvN4h6yEttouXn742m4Y9JPBe1zDoN4RSV12sUtFJbej7XJJirhXWd1hiGPXC4zR43ouqm">View the finalized sale on Solana</a>
       </section>
     </div>
+    <section id="workflow-tools" aria-label="Call audit">
+<details class="guide" id="call-audit" open data-api-origin="https://prove-it-solana.bigazure8.chatgpt.site" data-example-id="9ee10fd8-bced-4f34-9d64-66ba74e9550f" data-example-receipt="./chinese-receipt.json">
+          <summary>Audit an original call and recap</summary>
+          <p>Paste two public X posts or use <strong>Try CHINESE</strong> to fill an example. <a href="./?callAudit=9ee10fd8-bced-4f34-9d64-66ba74e9550f#call-audit">Open the published CHINESE evidence</a>.</p>
+          <form id="call-audit-form">
+            <label>Earlier X post<input type="url" name="originalUrl" required></label>
+            <label>Later X recap<input type="url" name="recapUrl" required></label>
+            <div class="choices"><button type="button" id="call-preview">Read both posts</button><button type="button" class="secondary" id="call-example">Try CHINESE</button><button type="button" class="secondary" id="call-market-cap-example">Try a market-cap recap</button></div>
+            <div id="call-sources"></div>
+            <fieldset id="call-audit-terms" hidden disabled>
+              <legend>Confirm the price test</legend>
+              <label>Solana token mint<input name="mint" maxlength="44" required></label>
+              <label>Price multiple<input name="multiple" inputmode="decimal" required placeholder="2"></label>
+              <label>Interpretation<select name="basis">
+                <option value="reported">Interpret the recap multiple as a token price multiple</option>
+                <option value="independent">Independent price test using these timestamps</option>
+              </select></label>
+              <label><input type="checkbox" name="reviewed" required> I reviewed the two posts and confirmed the mint.</label>
+              <button type="submit">Compare follower delays</button>
+            </fieldset>
+          </form>
+          <p id="call-audit-status" role="status"></p>
+          <div id="call-receipt"></div>
+        </details>
+    </section>
     <p class="demo-attribution"><a href="https://www.coingecko.com/en/api/">Market data by CoinGecko API</a></p>
   </main>
 </body>
