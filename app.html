@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Watch Prove It check a crypto price claim on X against real Solana trades.">
+  <title>Prove It Demo</title>
+  <link rel="canonical" href="https://harshilgupta.si/prove-it-solana/">
+  <base target="_blank">
+  <link rel="stylesheet" href="./styles.css?v=fc8a7d34139a">
+  <script type="module" src="./call-audit.js?v=8f3029d7feaa"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="frame topbar-inner">
+      <a class="wordmark" target="_top" href="https://harshilgupta.si/prove-it-solana/" aria-label="Prove It demo home"><span class="mark" aria-hidden="true">✓</span> PROVE IT</a>
+      <span class="network"><span></span> SOLANA</span>
+    </div>
+  </header>
+  <main class="frame demo-page">
+    <header class="demo-heading">
+      <h1>Fact-check crypto claims on X.</h1>
+      <p>Give Prove It the original post and its follow-up. It checks real Solana trades and gives you the evidence to share.</p>
+      <div class="hero-actions">
+        <a class="hero-cta" href="#call-audit" target="_self">Run your own audit</a>
+        <a target="_top" href="https://harshilgupta.si/prove-it-solana/?callAudit=9ee10fd8-bced-4f34-9d64-66ba74e9550f#call-audit">Open published evidence</a>
+      </div>
+      <p class="demo-access">Anyone can run an audit without an account, wallet, or API key.</p>
+    </header>
+    <div class="demo-layout">
+      <section class="demo-watch" aria-labelledby="watch-title">
+        <h2 id="watch-title">Watch the 1-minute demo</h2>
+        <video controls playsinline preload="metadata" poster="./prove-it-demo-poster.jpg" aria-label="Prove It one-minute demo">
+          <source src="./prove-it-explainer.mp4" type="video/mp4">
+          <track src="./prove-it-explainer.en.vtt" kind="captions" srclang="en" label="English">
+          <a href="./prove-it-explainer.mp4">Open the video file</a>
+        </video>
+      </section>
+      <section class="demo-evidence" aria-labelledby="evidence-title">
+        <p class="label">REAL CASE · CHINESE</p>
+        <h2 id="evidence-title">Did it double after the call?</h2>
+        <div class="demo-stat"><strong>2.11×</strong><span>Observed price multiple at the five-minute delay</span></div>
+        <div class="demo-stat"><strong>$1,865.21</strong><span>Gross proceeds from one observed sale</span></div>
+        <a href="https://explorer.solana.com/tx/38NQFMdjFz68hoeawvUvN4h6yEttouXn742m4Y9JPBe1zDoN4RSV12sUtFJbej7XJJirhXWd1hiGPXC4zR43ouqm">View the finalized sale on Solana</a>
+      </section>
+    </div>
+    <section id="workflow-tools" aria-label="Call audit">
+<details class="guide" id="call-audit" open data-api-origin="https://prove-it-solana.bigazure8.chatgpt.site" data-example-id="9ee10fd8-bced-4f34-9d64-66ba74e9550f" data-example-receipt="./chinese-receipt.json">
+          <summary>Audit an original call and recap</summary>
+          <div id="call-receipt"></div>
+          <p>Paste two public X posts or use <strong>Try CHINESE</strong> to fill an example. <a target="_top" href="https://harshilgupta.si/prove-it-solana/?callAudit=9ee10fd8-bced-4f34-9d64-66ba74e9550f#call-audit">Open the published CHINESE evidence</a>.</p>
+          <form id="call-audit-form">
+            <label>Earlier X post<input type="url" name="originalUrl" required></label>
+            <label>Later X recap<input type="url" name="recapUrl" required></label>
+            <div class="choices"><button type="button" id="call-preview">Read both posts</button><button type="button" class="secondary" id="call-example">Try CHINESE</button><button type="button" class="secondary" id="call-market-cap-example">Try a market-cap recap</button></div>
+            <div id="call-sources"></div>
+            <fieldset id="call-audit-terms" hidden disabled>
+              <legend>Confirm the price test</legend>
+              <label>Solana token mint<input name="mint" maxlength="44" required></label>
+              <label>Price multiple<input name="multiple" inputmode="decimal" required placeholder="2"></label>
+              <label>Interpretation<select name="basis">
+                <option value="reported">Interpret the recap multiple as a token price multiple</option>
+                <option value="independent">Independent price test using these timestamps</option>
+              </select></label>
+              <label><input type="checkbox" name="reviewed" required> I reviewed the two posts and confirmed the mint.</label>
+              <button type="submit">Compare follower delays</button>
+            </fieldset>
+          </form>
+          <p id="call-audit-status" role="status"></p>
+        </details>
+    </section>
+    <p class="demo-attribution"><a href="https://www.coingecko.com/en/api/">Market data by CoinGecko API</a></p>
+  </main>
+</body>
+</html>

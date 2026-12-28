@@ -22,7 +22,7 @@ const callSection = byId('call-audit');
 const auditOrigin = callSection.dataset.apiOrigin || location.origin;
 
 function receiptUrl(id) {
-  const url = new URL(location.pathname, location.origin);
+  const url = new URL('https://harshilgupta.si/prove-it-solana/');
   url.searchParams.set('callAudit', id);
   url.hash = 'call-audit';
   return url.href;
