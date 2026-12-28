@@ -2,7 +2,7 @@
 
 Prove It is a Solana fact-checking agent that turns crypto price claims on X into shareable verdicts backed by observed swaps and finalized transactions.
 
-[Try the live app](https://harshil-gupta.github.io/prove-it-solana/) · [Open the CHINESE evidence](https://harshil-gupta.github.io/prove-it-solana/?callAudit=9ee10fd8-bced-4f34-9d64-66ba74e9550f#call-audit) · [Download the full source](https://github.com/Harshil-Gupta/prove-it-solana/raw/refs/heads/main/prove-it-solana-source.zip)
+[Try the live app](https://harshilgupta.si/prove-it-solana/) · [Open the CHINESE evidence](https://harshilgupta.si/prove-it-solana/?callAudit=9ee10fd8-bced-4f34-9d64-66ba74e9550f#call-audit) · [Download the full source](https://github.com/Harshil-Gupta/prove-it-solana/raw/refs/heads/main/prove-it-solana-source.zip)
 
 Choose **Try CHINESE**, review the two public X posts and confirm the proposed price test. The resulting receipt links the observed trades and explains the limits of the search. The live demo requires no sign-in, wallet or API key.
 
